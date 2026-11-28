@@ -55,6 +55,16 @@
 }
 
 :root {
+
+  --midnight: #0B0D12;
+  --electric: #2563EB;
+  --sunset: #FF8A3D;
+  --softWhite: #F5F5F5;
+  --slateGray: #858B98;
+
+
+
+
   --radius: 0.75rem;
   /* Palawan Homes: deep lagoon teal, warm sand, sunset coral */
   --background: oklch(0.985 0.008 85);
@@ -141,6 +151,9 @@
   --sidebar-border: oklch(1 0 0 / 11%);
   --sidebar-ring: oklch(0.72 0.11 190);
 }
+
+
+
 
 @layer base {
   * {
