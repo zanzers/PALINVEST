@@ -11,3 +11,11 @@ export type AuthTypeProps = {
 
 export type Phase = "checking" | "splash" | "done";
 export type Seen = "unknown" | "seen" | "unseen";
+
+
+// useLoginSubmit()
+export type LoginValues = {
+  email: string;
+  password: string;
+  remember: boolean;
+};
