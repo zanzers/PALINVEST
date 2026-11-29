@@ -192,3 +192,11 @@
 .dark .leaflet-tile-pane {
   filter: brightness(0.75) contrast(1.1) saturate(0.85);
 }
+
+
+
+
+@keyframes loading-bar {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
