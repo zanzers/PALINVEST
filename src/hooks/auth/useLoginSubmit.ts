@@ -1,6 +1,6 @@
 import { login } from "@/lib/api/authlib";
 import { useState, useRouter, loginSchema, fieldErrors } from "../hooksImports";
-import { LoginValues } from "@/types/AuthTypes";
+import { LoginValues } from "@/types/GlobalTypes";
 
 
 export function useLoginSubmit() {

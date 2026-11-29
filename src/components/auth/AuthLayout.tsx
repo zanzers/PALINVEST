@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 import SplashPage from "@/components/splash/SplahPage";
 import { Wordmark } from "../brand/Wordmark";
-import { AuthTypeProps, Seen, Phase } from "@/types/AuthTypes";
+import { AuthTypeProps, Seen, Phase } from "@/types/GlobalTypes";
 
 const SPLASH_KEY = "palinvest-splash-seen";
 
