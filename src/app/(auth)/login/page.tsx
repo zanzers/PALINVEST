@@ -13,3 +13,8 @@ export default function LoginPage() {
     </AuthLayout>
   );
 }
+
+
+
+// Skeleton
+// shimmer

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRouter, toast, AlertCircle, Loader2, Button, Checkbox, Label, signupSchema, fieldErrors, FormField,type ChangeEvent, type FormEvent,} from "./imports";
+import { LoadingButton } from "../ui/LoadingButton";
+import { useState, useRouter, toast, AlertCircle, Checkbox, Label, signupSchema, fieldErrors, FormField,type ChangeEvent, type FormEvent,} from "./imports";
 
 
 
@@ -62,10 +63,10 @@ export function SignupForm() {
         </div>
         {errors["terms"] && <p className="text-xs font-medium text-destructive">{errors["terms"]}</p>}
       </div>
-      <Button type="submit" disabled={loading} className="h-11 w-full text-base">
-        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-        Create Agent Account
-      </Button>
+      
+      <LoadingButton type="submit" loading={loading}>
+        Create Account
+      </LoadingButton>
     </form>
   );
 }

@@ -1,0 +1,33 @@
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
+
+export async function createClient(opts?: { persist?: boolean}){
+
+    const cookieStore = await cookies();
+
+    return createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+            cookies: {
+                getAll: () => cookieStore.getAll(),
+                setAll: (list) => {
+                    
+                    try{
+                        list.forEach(({ name, value, options }) => 
+                            cookieStore.set(
+                                name,
+                                value,
+                                opts?.persist === false
+                                    ? { ...options, maxAge: undefined, expires: undefined }
+                                    : options,
+                            ),
+                        );
+                    } catch {
+                        console.log("env Error");
+                    }
+                }
+            }
+        }
+    );
+}

@@ -113,7 +113,7 @@ export function AuthLayout({ title, subtitle, children, footer, splash = false }
               <Wordmark tone="black" />
             </motion.div>
 
-            <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-start pt-12 pb-6 lg:justify-center lg:py-10">
+            <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-start pt-34 pb-6 lg:justify-center lg:py-10">
               <div className="text-center">
                 <motion.h1
                   initial={{ opacity: 0, y: 18 }}
