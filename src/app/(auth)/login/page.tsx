@@ -1,18 +1,15 @@
-import Link from "next/link";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
-
+import { LoadingLink } from "@/components/auth/LoadingLink";
 
 export default function LoginPage() {
   return (
-      
-        <AuthLayout
-        title="Welcome back"
-        subtitle="Log in to manage your listings"
-        footer={<>New here? <Link href="/signup" className="font-semibold text-primary hover:underline">Create an account</Link></>}
-      >
-        <LoginForm />
-      </AuthLayout>
-    
+    <AuthLayout
+      splash
+      title="Welcome back"
+      subtitle="Log in to manage your listings"
+      footer={<>New here? <LoadingLink href="/signup" className="font-semibold text-primary hover:underline">Create an account</LoadingLink></>}>
+      <LoginForm />
+    </AuthLayout>
   );
 }

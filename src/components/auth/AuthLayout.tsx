@@ -1,40 +1,63 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import type { ReactNode } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 
 import SplashPage from "@/components/splash/SplahPage";
 import { Wordmark } from "../brand/Wordmark";
+import { AuthTypeProps, Seen, Phase } from "@/types/AuthTypes";
 
-type Props = {
-  title: string;
-  subtitle: string;
-  children: ReactNode;
-  footer?: ReactNode;
+const SPLASH_KEY = "palinvest-splash-seen";
+
+
+
+
+const subscribe = () => () => {};
+
+const getSeen = (): Seen => {
+  try {
+    return sessionStorage.getItem(SPLASH_KEY) === "1" ? "seen" : "unseen";
+  } catch {
+    return "unseen";
+  }
 };
 
-export function AuthLayout({
-  title,
-  subtitle,
-  children,
-  footer,
-}: Props) {
-  const [showAuth, setShowAuth] = useState(false);
+// On the server (and the first hydration pass) we can't know yet
+const getServerSeen = (): Seen => "unknown";
+
+export function AuthLayout({ title, subtitle, children, footer, splash = false }: AuthTypeProps) {
+
+  const stored = useSyncExternalStore(subscribe, getSeen, getServerSeen);
+  const [finished, setFinished] = useState(false);
+
+  const phase: Phase =
+    !splash || finished
+      ? "done"
+      : stored === "unknown"
+        ? "checking"
+        : stored === "seen"
+          ? "done"
+          : "splash";
 
   const handleSplashComplete = useCallback(() => {
-    setShowAuth(true);
+    try {
+      sessionStorage.setItem(SPLASH_KEY, "1");
+    } catch {}
+    setFinished(true);
   }, []);
+
+  const showAuth = phase === "done";
+
 
   return (
     <div className="relative min-h-screen overflow-hidden">
 
       {/* Authentication Layout */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: showAuth ? 1 : 0 }}
-        transition={{ duration: 0.8, ease: "easeInOut" }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: showAuth ? 1 : 0, y: showAuth ? 0 : 12 }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         className="min-h-screen"
         style={{ pointerEvents: showAuth ? "auto" : "none" }}
       >
@@ -57,40 +80,71 @@ export function AuthLayout({
 
             <div className="relative flex h-full flex-col justify-between p-10 xl:p-14">
               {/* Top-left logo */}
-              <Wordmark />
+              <motion.div
+                initial={{ opacity: 0, y: -12 }}
+                animate={showAuth ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+              >
+                <Wordmark />
+              </motion.div>
 
-              <div className="max-w-md text-primary-foreground">
-                <p className="font-display text-xl leading-tight xl:text-4xl">
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={showAuth ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
+                className="max-w-md text-primary-foreground">
+                <p className="font-display text-sm leading-tight xl:text-xl">
                   Rentals, resale and new developments, organised, polished
                   and ready to share.
                 </p>
-              </div>
+              </motion.div>
+
             </div>
           </aside>
 
           <main className="flex min-h-screen flex-col px-5 py-8 sm:px-10">
-            
-            <div className="lg:hidden">
+
+            <motion.div
+              className="lg:hidden"
+              initial={{ opacity: 0, y: -12 }}
+              animate={showAuth ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            >
               <Wordmark tone="black" />
-            </div>
+            </motion.div>
 
-            <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-start pt-34 pb-6 lg:justify-center lg:py-10">
+            <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-start pt-12 pb-6 lg:justify-center lg:py-10">
               <div className="text-center">
-                <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+                <motion.h1
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={showAuth ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                  transition={{ duration: 0.60, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
+                  className="text-3xl font-semibold tracking-tight text-foreground"
+                >
                   {title}
-                </h1>
+                </motion.h1>
 
-                <p className="mt-2 text-xs text-muted-foreground">
+                <motion.p
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={showAuth ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.32 }}
+                  className="mt-2 text-xs text-muted-foreground"
+                >
                   {subtitle}
-                </p>
+                </motion.p>
               </div>
 
-              <div className="mt-6 lg:mt-8">{children}</div>
+              <div className="mt-6 lg:mt-8">{showAuth ? children : null}</div>
 
               {footer && (
-                <div className="mt-6 text-center text-sm text-muted-foreground lg:mt-8">
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={showAuth ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 1.2 }}
+                  className="mt-6 text-center text-sm text-muted-foreground lg:mt-8"
+                >
                   {footer}
-                </div>
+                </motion.div>
               )}
             </div>
 
@@ -98,13 +152,12 @@ export function AuthLayout({
               © {new Date().getFullYear()} Palawan Homes · Agent Portal
             </p>
           </main>
-
         </div>
       </motion.div>
 
-
+      {/* Splash (login only, once per session) */}
       <AnimatePresence>
-        {!showAuth && (
+        {phase !== "done" && (
           <motion.div
             key="splash"
             initial={{ opacity: 1 }}
@@ -112,13 +165,14 @@ export function AuthLayout({
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="fixed inset-0 z-50"
           >
-            <SplashPage onComplete={handleSplashComplete} />
+            {phase === "splash" ? (
+              <SplashPage onComplete={handleSplashComplete} />
+            ) : (
+              <div className="min-h-screen bg-(--midnight)" />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }
-
-
