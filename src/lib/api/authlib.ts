@@ -20,3 +20,11 @@ export async function login(email: string, password: string, remember: boolean) 
         return {ok: false, error: "Network error. Please try again."};
     }
 }
+
+export async function logout(): Promise<void>{
+    try{
+        await fetch("/api/auth/logout")
+    } catch {
+        console.log("Logging out");
+    }
+};
