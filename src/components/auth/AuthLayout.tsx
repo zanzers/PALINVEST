@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 
 import SplashPage from "@/components/splash/SplahPage";
+import { Wordmark } from "../brand/Wordmark";
 
 type Props = {
   title: string;
@@ -21,6 +22,10 @@ export function AuthLayout({
   footer,
 }: Props) {
   const [showAuth, setShowAuth] = useState(false);
+
+  const handleSplashComplete = useCallback(() => {
+    setShowAuth(true);
+  }, []);
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -51,14 +56,12 @@ export function AuthLayout({
             />
 
             <div className="relative flex h-full flex-col justify-between p-10 xl:p-14">
-              <div className="max-w-md text-primary-foreground">
-                <p className="font-display text-3xl leading-tight xl:text-4xl">
-                  Every listing, from shoreline villas to city condos, in one
-                  calm workspace.
-                </p>
+              {/* Top-left logo */}
+              <Wordmark />
 
-                <p className="mt-4 text-sm text-primary-foreground/80">
-                  Rentals, resale and new developments — organised, polished
+              <div className="max-w-md text-primary-foreground">
+                <p className="font-display text-xl leading-tight xl:text-4xl">
+                  Rentals, resale and new developments, organised, polished
                   and ready to share.
                 </p>
               </div>
@@ -66,21 +69,26 @@ export function AuthLayout({
           </aside>
 
           <main className="flex min-h-screen flex-col px-5 py-8 sm:px-10">
-            <div className="lg:hidden" />
+            
+            <div className="lg:hidden">
+              <Wordmark tone="black" />
+            </div>
 
-            <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                {title}
-              </h1>
+            <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-start pt-34 pb-6 lg:justify-center lg:py-10">
+              <div className="text-center">
+                <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+                  {title}
+                </h1>
 
-              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                {subtitle}
-              </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {subtitle}
+                </p>
+              </div>
 
-              <div className="mt-8">{children}</div>
+              <div className="mt-6 lg:mt-8">{children}</div>
 
               {footer && (
-                <div className="mt-8 text-center text-sm text-muted-foreground">
+                <div className="mt-6 text-center text-sm text-muted-foreground lg:mt-8">
                   {footer}
                 </div>
               )}
@@ -90,10 +98,11 @@ export function AuthLayout({
               © {new Date().getFullYear()} Palawan Homes · Agent Portal
             </p>
           </main>
+
         </div>
       </motion.div>
 
-      {/* Splash Screen */}
+
       <AnimatePresence>
         {!showAuth && (
           <motion.div
@@ -103,7 +112,7 @@ export function AuthLayout({
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="fixed inset-0 z-50"
           >
-            <SplashPage onComplete={() => setShowAuth(true)} />
+            <SplashPage onComplete={handleSplashComplete} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -111,3 +120,5 @@ export function AuthLayout({
     </div>
   );
 }
+
+

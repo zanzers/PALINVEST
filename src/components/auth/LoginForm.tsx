@@ -36,18 +36,38 @@ export function LoginForm() {
           <span>{formError}</span>
         </div>
       )}
-      <FormField label="Email" type="email" autoComplete="email" placeholder="you@agency.com" value={email} onChange={(e) => setEmail(e.target.value)} error={errors["email"]} />
-      <div className="space-y-1.5">
-        <FormField label="Password" type="password" autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} error={errors["password"]} />
-      </div>
+
+      <FormField
+        label="Email"
+        type="email"
+        autoComplete="email"
+        inputSize="md"
+        labelSize="md"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        error={errors["email"]}
+      />
+
+      <FormField
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        inputSize="md"
+        labelSize="md"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        error={errors["password"]}
+      />
+
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Checkbox id="remember" checked={remember} onCheckedChange={(v: boolean) => setRemember(v === true)} />
+          <Checkbox id="remember" checked={remember} onCheckedChange={(v) => setRemember(v === true)} />
           <Label htmlFor="remember" className="text-sm font-normal text-muted-foreground">Remember this device</Label>
         </div>
-        <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">Forgot password?</Link>
+        <Link href="/forgot-password" className="text-sm font-medium text-(--electric) hover:underline">Forgot password?</Link>
       </div>
-      <Button type="submit" disabled={loading} className="h-11 w-full text-base">
+
+      <Button type="submit" disabled={loading} className="h-12 w-full text-base">
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         Sign In to Dashboard
       </Button>

@@ -17,12 +17,12 @@ export default function SplashPage({ onComplete }: SplashPageProps) {
   useEffect(() => {
     const animationTimer = setTimeout(() => {
       setCompact(true);
-    }, 2500);
+    }, 1500);
 
  
     const completeTimer = setTimeout(() => {
       onComplete();
-    }, 4500);
+    }, 3500);
 
     return () => {
       clearTimeout(animationTimer);
