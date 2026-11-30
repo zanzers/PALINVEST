@@ -23,7 +23,7 @@ export async function login(email: string, password: string, remember: boolean) 
 
 export async function logout(): Promise<void>{
     try{
-        await fetch("/api/auth/logout")
+        await fetch("/api/auth/logout", { method: "POST"});
     } catch {
         console.log("Logging out");
     }
