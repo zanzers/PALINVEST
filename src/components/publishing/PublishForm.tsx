@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { publishPost } from "@/lib/api/social";
 import { fieldClass, PublishFormProps } from "@/types/GlobalTypes";
 import { buildCaption } from "@/utils/globalUtils";
+import { ImagePicker } from "./ImagePicker";
 
 
 
@@ -16,7 +17,7 @@ import { buildCaption } from "@/utils/globalUtils";
 export function PublishForm({ accounts, listings, onPublished }: PublishFormProps) {
 
     const activeAccounts = accounts.filter( (a) => a.status === "active");
-
+    const [images, setImages] = useState<string[]>([]);
     const [listingId, setListingId] = useState("");
     const [accountId, setAccountId] = useState(activeAccounts[0]?.id ?? "");
     const [caption, setCaption] = useState("");
@@ -31,8 +32,10 @@ export function PublishForm({ accounts, listings, onPublished }: PublishFormProp
 
         if (listing) {
             setCaption(buildCaption(listing));
+            setImages(listing.imageUrls ?? []);
         } else {
             setCaption("");
+            setImages([]);
         }
     }
 
@@ -41,7 +44,7 @@ export function PublishForm({ accounts, listings, onPublished }: PublishFormProp
         setPublishing(true);
 
         try {
-            const res = await publishPost({ listingId, accountId, caption});
+            const res = await publishPost({ listingId, accountId, caption, imageUrls: images });
 
             if (!res.ok)  return toast.error(res.error);
 
@@ -50,7 +53,7 @@ export function PublishForm({ accounts, listings, onPublished }: PublishFormProp
 
             setCaption("");
             setListingId("");
-
+            setImages([]);
             onPublished();
 
         } catch {
@@ -161,6 +164,14 @@ export function PublishForm({ accounts, listings, onPublished }: PublishFormProp
                         </span>
 
                     </label>
+
+                    <ImagePicker 
+                        images={images}
+                        onChange={setImages}
+                        listingImages = { listings.find((l) => l.id === listingId)?.imageUrls ?? []}
+                        disabled={publishing}
+                    />
+
 
                     <Button
                         onClick={onPublish}
