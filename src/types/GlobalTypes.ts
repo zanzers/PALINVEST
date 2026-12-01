@@ -52,6 +52,8 @@ export type PublishJobSummary = {
   publishedAt: string | null;
   createdAt: string;
   accountName: string | null;
+  imageUrls: string[];
+  listingTitle: string | null;
 
 }
 
@@ -68,6 +70,8 @@ export type PublishingProps = {
   accounts: SocialAccountSummary[];
   listings: ListingOption[];
   jobs: PublishJobSummary[];
+  schedules: ScheduleSummary[];
+  upcoming: UpcomingJob[];
 };
 
 export type PublishFormProps = {
@@ -92,6 +96,68 @@ export type ImageProps = {
   disabled?: boolean;
 };
 
+export type NewSchedule = {
+  listingId: string;
+  accountId: string;
+  caption: string;
+  imageUrls: string[];
+  days: number[];
+  windows: number[];
+  postsPerWindow: number;
+  endsOn: string | null;
+};
+// SCHEDULING
+export type ScheduleSummary = {
+  id: string;
+  listingTitle: string | null;
+  accountName: string | null;
+  caption: string;
+  imageCount: number;
+  days: number[];
+  windows: number[];
+  postsPerWindow: number;
+  endsOn: string | null;
+  active: boolean;
+};
+
+export type UpcomingJob = {
+  id: string;
+  scheduleId: string | null;
+  caption: string;  
+  scheduledAt: string;
+  imageCount: number;
+  listingTitle: string | null;
+  accountName: string | null;
+};
+
+export type ScheduleInput = {
+  listingId: string;
+  accountId: string;
+  caption: string;
+  imageUrls: string[];
+  days: number[];
+  windows: number[];
+  postsPerWindow: number;
+  endsOn: string | null;
+};
+
+export type SchedulePickerValue = {
+  days: number[];
+  windows: number[];
+  postsPerWindow: number;
+  endsOn: string | null;
+};
+
+export const EMPTY_SCHEDULE: SchedulePickerValue = {
+  days: [],
+  windows: [],
+  postsPerWindow: 1,
+  endsOn: null,
+} as const;
+
+
+
+
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -107,7 +173,8 @@ export type PublishJobResult = | { ok: true, jobId: string, postId: string} | { 
 export type PublishApiResult = | { ok: true; jobId: string; postId: string } | { ok: false; error: string };
 export type PostContent = { message: string; imageUrls?: string[] };
 export type GraphResponse = | { ok: true; json: { id?: string; post_id?: string } } | { ok: false; error: string }
-
+export type Done = { ok: true } | { ok: false; error: string };
+export type EditSchedule = Pick<NewSchedule, "caption" | "days" | "windows" | "postsPerWindow" | "endsOn">;
 
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
