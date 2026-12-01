@@ -5,6 +5,7 @@ import { listPublishJobs } from "@/services/social/publish";
 import { listMyListings } from "@/services/listings/listings";
 import { PublishingClient } from "@/components/publishing/PublishingClient";
 import { ConnectionToast } from "@/components/publishing/ConnectionToast";
+import { listSchedules, listUpcomingJobs } from "@/services/social/schedules";
 
 
 export default async function PublishingPage({searchParams}: { searchParams: Promise<{ connected?: string; error?: string }> }) {
@@ -12,13 +13,15 @@ export default async function PublishingPage({searchParams}: { searchParams: Pro
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [accounts, listings, jobs, params] = await Promise.all([
+  const [accounts, listings, jobs, schedules, upcoming, params] = await Promise.all([
     listAccounts(user.id),
     listMyListings(user.id),
     listPublishJobs(user.id),
+    listSchedules(user.id),
+    listUpcomingJobs(user.id),
     searchParams,
   ]);
-
+  
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <ConnectionToast connected={params.connected} error={params.error} />
@@ -30,7 +33,7 @@ export default async function PublishingPage({searchParams}: { searchParams: Pro
         </p>
       </div>
 
-      <PublishingClient accounts={accounts} listings={listings} jobs={jobs} />
+      <PublishingClient accounts={accounts} listings={listings} jobs={jobs} schedules={schedules} upcoming={upcoming} />
     </div>
   );
 }

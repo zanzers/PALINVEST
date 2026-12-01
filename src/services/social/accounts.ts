@@ -26,6 +26,19 @@ export async function saveFacebookPage(userId: string, pages: FacebookPage[]) {
     if (error) throw new Error(error.message);
 }
 
+export async function getAccountAuth(userId: string, accountId: string){
+  
+  const { data } = await createAdminClient()
+    .from("social_accounts")
+    .select("external_id, token_encrypted, status")
+    .eq("id", accountId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  
+  if(!data || data.status !== "active") return null;
+
+  return { pageId: data.external_id as string, token: decrypt(data.token_encrypted)};
+}
 
 export async function listAccounts(userId: string): Promise<SocialAccountSummary[]> {
   const { data, error } = await createAdminClient()
@@ -58,12 +71,12 @@ export async function removeAccount(userId: string, accountId: string) {
   if (error) throw new Error(error.message);
 }
 
-export async function getAccountAuth(userId: string, accountId: string) {
+export async function getAccountAuthById(accountId: string) {
+
   const { data } = await createAdminClient()
     .from("social_accounts")
     .select("external_id, token_encrypted, status")
     .eq("id", accountId)
-    .eq("user_id", userId)
     .maybeSingle();
 
   if (!data || data.status !== "active") return null;

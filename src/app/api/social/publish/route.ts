@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/services/auth/session";
 import { publishListing } from "@/services/social/publish";
-import { publishSchema } from "@/schema/publishSchema";
+import { publishNowSchema } from "@/schema/publishSchema";
 
 
 
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const parsed = publishSchema.safeParse(body);
+  const parsed = publishNowSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -30,9 +30,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const result = await publishListing({
-    userId: user.id, ...parsed.data,
-    imageUrls: []
-  });
+  const result = await publishListing({ userId: user.id, ...parsed.data});
   return NextResponse.json(result, { status: result.ok ? 200 : 502 });
 }

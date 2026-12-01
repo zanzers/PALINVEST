@@ -22,10 +22,12 @@ export async function publishListing(input: Input): Promise<PublishJobResult> {
     const { data: job, error: jobError } = await admin
         .from("publish_jobs")
         .insert({
-            account_id: input.accountId,
-            listing_id: input.listingId,
-            caption: input.caption,
-            status: "publishing",
+              account_id: input.accountId,
+              listing_id: input.listingId,
+              caption: input.caption,
+              image_urls: input.imageUrls,
+              status: "publishing",
+              claimed_at: new Date().toISOString(),
         })
         .select("id")
         .single();
@@ -57,7 +59,8 @@ export async function listPublishJobs(userId: string): Promise<PublishJobSummary
 
     const { data, error } = await createAdminClient()
         .from("publish_jobs")
-        .select( "id, caption, status, external_post_id, error, published_at, created_at, social_accounts!inner(user_id, name)",)
+        .select("id, caption, image_urls, status, external_post_id, error, published_at, created_at, listings(title), social_accounts!inner(user_id, name)")
+        .neq("status", "scheduled")
         .eq("social_accounts.user_id", userId)
         .order("created_at", {ascending: false})
         .limit(50);
@@ -67,14 +70,16 @@ export async function listPublishJobs(userId: string): Promise<PublishJobSummary
     return (data ?? []).map((j) => {
         const account = Array.isArray(j.social_accounts) ? j.social_accounts[0] : j.social_accounts;
         return {
-        id: j.id,
-        caption: j.caption,
-        status: j.status,
-        externalPostId: j.external_post_id,
-        error: j.error,
-        publishedAt: j.published_at,
-        createdAt: j.created_at,
-        accountName: account?.name ?? null,
+            id: j.id,
+            caption: j.caption,
+            imageUrls: j.image_urls ?? [],
+            status: j.status,
+            externalPostId: j.external_post_id,
+            error: j.error,
+            publishedAt: j.published_at,
+            listingTitle: (Array.isArray(j.listings) ? j.listings[0] : j.listings)?.title ?? null,
+            createdAt: j.created_at,
+            accountName: account?.name ?? null,
         };
     });
-}
+} 

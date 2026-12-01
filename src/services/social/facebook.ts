@@ -30,7 +30,7 @@ export async function publishToPage({ pageId, token}: PageAuth, {message, imageU
 
 async function graphPost(path: string, body: Record<string, unknown>): Promise<GraphResponse>{
     try{
-        const res = await fetch(`${base()}/${path}`, {
+        const res = await fetch(`${base()}${path}`, {
             method: "POST",
             headers: { "Content-Type": "application/json"},
             body: JSON.stringify(body),
