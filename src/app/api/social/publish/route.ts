@@ -6,6 +6,7 @@ import { publishSchema } from "@/schema/publishSchema";
 
 
 export async function POST(req: Request) {
+
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
 
@@ -29,6 +30,9 @@ export async function POST(req: Request) {
     );
   }
 
-  const result = await publishListing({ userId: user.id, ...parsed.data });
+  const result = await publishListing({
+    userId: user.id, ...parsed.data,
+    imageUrls: []
+  });
   return NextResponse.json(result, { status: result.ok ? 200 : 502 });
 }

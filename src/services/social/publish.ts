@@ -34,7 +34,7 @@ export async function publishListing(input: Input): Promise<PublishJobResult> {
         console.error("publish_jobs insert failed:", jobError?.message, jobError?.code);
         return { ok: false, error: "Could not create the post." };
     }
-    const result = await publishToPage(auth, {message: input.caption, imageUrl: input.imageUrl});
+    const result = await publishToPage(auth, {message: input.caption, imageUrls: input.imageUrls});
 
     if(!result.ok){
         await admin.from("publish_jobs").update({ status: "failed", error: result.error}).eq("id", job.id);

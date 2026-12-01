@@ -40,6 +40,7 @@ export type ListingOption = {
   title: string | null;
   status: string | null;
   description: string | null;
+  imageUrls: string[];
 };
 
 export type PublishJobSummary = {
@@ -60,7 +61,7 @@ export type Input = {
   listingId: string;
   accountId: string;
   caption: string;
-  imageUrl?: string | undefined;
+  imageUrls: string[];
 }
 
 export type PublishingProps = {
@@ -84,6 +85,14 @@ export type ConnectedProps = {
     onRefresh: () => void;
 };
 
+export type ImageProps = {
+  images: string[];
+  onChange: (images: string[]) => void;
+  listingImages: string[];
+  disabled?: boolean;
+};
+
+
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -96,6 +105,11 @@ export type Content = { message: string; imageUrl?: string | null };
 export const FACEBOOK_SCOPES = ["pages_show_list","pages_manage_posts","pages_read_engagement","pages_manage_metadata",];
 export type PublishJobResult = | { ok: true, jobId: string, postId: string} | { ok: false, error: string, jobId?: string};
 export type PublishApiResult = | { ok: true; jobId: string; postId: string } | { ok: false; error: string };
+export type PostContent = { message: string; imageUrls?: string[] };
+export type GraphResponse = | { ok: true; json: { id?: string; post_id?: string } } | { ok: false; error: string }
+
+
+
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 

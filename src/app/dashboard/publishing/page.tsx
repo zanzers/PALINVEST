@@ -7,11 +7,8 @@ import { PublishingClient } from "@/components/publishing/PublishingClient";
 import { ConnectionToast } from "@/components/publishing/ConnectionToast";
 
 
-export default async function PublishingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ connected?: string; error?: string }>;
-}) {
+export default async function PublishingPage({searchParams}: { searchParams: Promise<{ connected?: string; error?: string }> }) {
+  
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
