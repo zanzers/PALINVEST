@@ -1,4 +1,5 @@
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
+import { SocialLink } from "@/config/socialConfig";
 import type { ReactNode } from "react";
 
 export type AuthTypeProps = {
@@ -156,7 +157,25 @@ export const EMPTY_SCHEDULE: SchedulePickerValue = {
 } as const;
 
 
+export type ProfileData = {
+  id: string;
+  email: string;
+  fullName: string;
+  headline: string | null;
+  phone: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  bannerUrl: string | null;
+  socials: SocialLink[];
+};
 
+export type ProfileUpdate = {
+  fullName: string;
+  headline: string | null;
+  phone: string | null;
+  bio: string | null;
+  socials: SocialLink[];
+};
 
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
