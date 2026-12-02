@@ -27,7 +27,10 @@ export function useLoginSubmit() {
       return setFormError(res.error);
     }
 
-    router.push("/dashboard");
+    const next = new URLSearchParams(window.location.search).get("next");
+    const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+
+    router.push(safe);
     router.refresh();
   }
 
