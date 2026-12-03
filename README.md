@@ -39,8 +39,8 @@ npm install
 Create `.env.local` in the project root:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key
+SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+SUPABASE_ANON_KEY=your-anon-or-publishable-key
 ```
 
 Run the dev server and open http://localhost:3000:
@@ -60,10 +60,10 @@ npm run dev
 Login and the dashboard read the signed-in user's own rows, so Row Level Security needs these policies:
 
 ```sql
-create policy "read own profile" on public.users
+create policy "read own profile" on SUPABASE_URL.users
   for select using (auth.uid() = id);
 
-create policy "read own role" on public.user_roles
+create policy "read own role" on SUPABASE_URL.user_roles
   for select using (auth.uid() = user_id);
 ```
 
