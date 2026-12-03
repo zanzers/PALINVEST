@@ -28,7 +28,7 @@ export function useLoginSubmit() {
     }
 
     const next = new URLSearchParams(window.location.search).get("next");
-    const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
     router.push(safe);
     router.refresh();
@@ -36,3 +36,7 @@ export function useLoginSubmit() {
 
   return { submit, errors, formError, loading };
 }
+
+
+// Trivy
+// SonarQube

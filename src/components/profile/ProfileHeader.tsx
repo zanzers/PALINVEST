@@ -58,7 +58,7 @@ export function ProfileHeader({ profile, role, catalogHref, onEditProfile }: Pro
       <div
         className={`relative h-42 overflow-hidden rounded-b-lg bg-linear-to-br from-muted to-muted/30 sm:h-90 ${BLEED}`}
       >
-        {bannerUrl && <Image src={bannerUrl} alt="" className="absolute inset-0 h-full w-full object-fit" />}
+        {bannerUrl && <Image src={bannerUrl} alt="" fill priority sizes="100vw" className="absolute inset-0 h-full w-full object-fit" />}
 
         <button
           type="button"
@@ -83,8 +83,8 @@ export function ProfileHeader({ profile, role, catalogHref, onEditProfile }: Pro
         <div className="flex items-start gap-4">
           {/* Avatar overlaps the banner's bottom-left */}
           <div className="relative -mt-12 shrink-0 sm:-mt-16">
-            <div className="flex size-24 items-center justify-center overflow-hidden rounded-full bg-muted text-2xl font-medium text-muted-foreground ring-4 ring-background sm:size-34">
-              {avatarUrl ? <Image src={avatarUrl} alt={name} className="h-full w-full object-cover" /> : initials}
+            <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-full bg-muted text-2xl font-medium text-muted-foreground ring-4 ring-background sm:size-34">
+              {avatarUrl ? <Image src={avatarUrl} fill sizes="(max-width: 640px) 96px, 126px" alt={name} className="h-full w-full object-cover" /> : initials}
             </div>
 
             <button
