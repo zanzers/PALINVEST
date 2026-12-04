@@ -8,8 +8,8 @@ import { FaFacebook, FaInstagram  } from "react-icons/fa6";
 import { Button } from "@/components/ui/button";
 import type { SocialAccountSummary } from "@/types/GlobalTypes";
 
-// flip to true once /api/mcp and the OAuth consent page are live
-const AI_CONNECT_READY = false;
+
+const AI_CONNECT_READY = true;
 
 type Provider = "claude" | "chatgpt";
 
