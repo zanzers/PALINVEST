@@ -8,6 +8,7 @@ export const AI_CONNECT_READY = true;
 export const AI_PROVIDERS: Record<AiProvider, AiProviderConfig> = {
     claude: {
         name: "Claude",
+        match:["claude", "anthropic"],
         steps: [
         "Open Claude and go to Settings → Connectors.",
         "Choose Add custom connector and paste the URL below.",
@@ -17,6 +18,7 @@ export const AI_PROVIDERS: Record<AiProvider, AiProviderConfig> = {
     },
     chatgpt: {
         name: "ChatGPT",
+        match: ["chatgpt", "openai"],
         steps: [
         "In ChatGPT on the web, open Settings → Apps → Advanced settings and turn on Developer mode.",
         "Choose Create app, paste the URL below and pick OAuth.",
@@ -26,6 +28,7 @@ export const AI_PROVIDERS: Record<AiProvider, AiProviderConfig> = {
     },
     gemini: {
         name: "Google Gemini",
+        match: ["gemini", "google"],
         steps: [
         "Open Gemini on the web.",
         "Go to Settings → Connected Apps.",
@@ -36,3 +39,11 @@ export const AI_PROVIDERS: Record<AiProvider, AiProviderConfig> = {
     },
 };
 
+
+export function providerOf(clientName: string): AiProvider | null {
+
+    const name = clientName.toLowerCase();
+    const ids = Object.keys(AI_PROVIDERS) as AiProvider[];
+    return ids.find((id) => AI_PROVIDERS[id].match.some((m) => name.includes(m))) ?? null;
+    
+}
