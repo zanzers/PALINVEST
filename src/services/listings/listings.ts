@@ -22,7 +22,7 @@ export async function listMyListings(userId: string): Promise<ListingOption[]> {
     .in("listing_id", listings.map((l) => l.id))
     .order("position", { ascending: true });
 
-  // missing photos shouldn't take the whole page down
+    
   if (imagesError) console.error("list listing images failed:", imagesError.message);
 
   const bucket = admin.storage.from(LISTING_IMAGES_BUCKET);
