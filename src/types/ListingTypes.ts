@@ -1,6 +1,39 @@
-export const FAILED: Result = { ok: false, error: "Could not save the listing." } as const ;
+import { NEW_LISTING_DAYS } from "@/config/listingOptions";
 
+
+
+const DAY_MS = 86_400_000;
+export const FAILED: Result = { ok: false, error: "Could not save the listing." } as const ;
 export const SPEC_TABLE = "property_specifications";
+export const newSince = Date.now() - NEW_LISTING_DAYS * DAY_MS;
+export type SetField = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) => void;
+export type FieldErrors = Partial<Record<keyof ListingDraft, string>>;
+export type Result = { ok: true; id: string } | { ok: false; error: string };
+export type PickedImage = { id: string; file: File; url: string };
+
+
+
+export type ListingProps = {
+  id: string;
+  title: string;
+  listings: ListingCardData[];
+  emptyText?: string;
+};
+
+
+export type ListingCardData = {
+    id: string;
+    title: string;
+    status: string | null;
+    createdAt: string;
+    isNew: boolean;
+    listingType: string | null;
+    price: number | null;
+    priceFrom: boolean; 
+    address: string | null;
+    propertyType: string | null;
+    coverUrl: string | null;
+}
 
 export type ListingsProps = {
   value: string[];
@@ -15,16 +48,12 @@ export type ImageProps = {
   disabled?: boolean;
 };
 
-
 export type MapProps = {
   latitude: number | null;
   longitude: number | null;
   onChange: (latitude: number, longitude: number) => void;
   onAddressSelect: (address: string) => void;
 };
-
-
-
 
 export type ListingDraft = {
   propertyType: string;
@@ -60,18 +89,9 @@ export const EMPTY_DRAFT: ListingDraft = {
   longitude: null,
 };
 
-export type SetField = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) => void;
-
-export type FieldErrors = Partial<Record<keyof ListingDraft, string>>;
-
 export type SectionProps = {
   draft: ListingDraft;
   set: SetField;
   errors: FieldErrors;
   disabled?: boolean;
 };
-
-
-export type Result = { ok: true; id: string } | { ok: false; error: string };
-export type PickedImage = { id: string; file: File; url: string };
-

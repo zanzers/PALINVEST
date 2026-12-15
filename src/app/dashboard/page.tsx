@@ -1,59 +1,36 @@
-import Link from "next/link";
-import { PlusCircle } from "lucide-react";
+import { DashboardFooter } from "@/components/dashboard/DashboardFooter";
+import { ListingBrowser } from "@/components/dashboard/ListingBrowser";
+import { ListingStats } from "@/components/dashboard/ListingStats";
+import { groupByListingType } from "@/lib/listing/group";
 import { getCurrentUser } from "@/services/auth/session";
-import { listMyListings } from "@/services/listings/listings";
-import { ROUTES } from "@/types/config/dashboard-nav";
+import { listListingCards } from "@/services/listings/listingCards";
 
 export default async function DashboardHomePage() {
   const user = await getCurrentUser();
 
   const firstName = user?.fullName?.split(" ")[0] ?? "there";
 
-  // Only retrieve listings belonging to the current agent.
-  const listings = user ? await listMyListings(user.id) : [];
+  // Only the current agent's listings.
+  const listings = user ? await listListingCards(user.id) : [];
+  const groups = groupByListingType(listings);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Welcome back, {firstName}
-        </h1>
-
-        <p className="mt-1 text-sm text-muted-foreground">
-          Here&apos;s what&apos;s happening with your listings.
+        <h1 className="text-xl text-muted-foreground tracking-tight sm:text-[16px]">Hi, Boss {firstName}!</h1>
+        <p className="text-xl text-black font-semibold">
+          Manage your listings Boss..
         </p>
       </div>
 
-      <Link
-        href={ROUTES.createListing}
-        className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90"
-      >
-        <PlusCircle className="h-4 w-4" />
-        Create Listing
-      </Link>
+      <ListingStats
+        counts={{ sale: groups.sale.length, rent: groups.rent.length, pre_selling: groups.pre_selling.length }}
+      />
 
-      <div>
-        <h2 className="text-lg font-semibold">
-          My Listings ({listings.length})
-        </h2>
+      <ListingBrowser listings={listings} mode="home" />
 
-        {listings.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">
-            You haven&apos;t created any listings yet.
-          </p>
-        ) : (
-          <div className="mt-4 space-y-3">
-            {listings.map((listing) => (
-              <div key={listing.id} className="rounded-lg border p-4">
-                <h3 className="font-medium">{listing.title}</h3>
-                <p className="text-sm text-muted-foreground">
-                  Status: {listing.status}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <DashboardFooter />
     </div>
   );
 }
+
