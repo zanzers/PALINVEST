@@ -16,9 +16,11 @@ export default async function DashboardLayout({ children } : { children: React.R
             <Sidebar />
 
 
-            <div className="lg:pl-64">
+            <div className="flex min-h-screen flex-col lg:pl-64">
                 {/* <TopBar user={user}/> */}
                 <main className="px-4 py-6 pb-28 lg:px-8 lg:pb-8"> {children} </main>
+
+                                
             </div>
 
             <BottomNav />
