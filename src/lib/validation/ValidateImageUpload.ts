@@ -47,6 +47,13 @@ export async function validateImageUpload( req: Request, params: Promise<{ id: s
         return fail(`Up to ${MAX_LISTING_IMAGES} photos per listing.`, 400);
     }
 
+    const {data: taken} = await createAdminClient().from(LISTING_IMAGES_TABLE).select("position").eq("listing_id", access.listingId);
+
+    const used = taken ?? [];
+    if(used.length >= MAX_LISTING_IMAGES){
+      return fail(`Up to ${MAX_LISTING_IMAGES} photos per listing`, 400);
+    } 
+
     return {
         ok: true,
         listingId: access.listingId,

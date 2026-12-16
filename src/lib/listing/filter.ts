@@ -1,20 +1,33 @@
 import { type ListingTypeValue } from "@/config/listingOptions";
 import type { ListingCardData } from "@/types/ListingTypes";
 
-export type SortKey = "newest" | "price_asc" | "price_desc";
+export type SortKey = 
+  | "newest"
+  | "oldest"
+  | "price_asc"
+  | "price_desc"
+
+export type ListingStatusFilter = 
+  | "all"
+  | "published"
+  | "active"
+  | "sold"
 
 export type ListingFilters = {
   query: string;
   listingType: ListingTypeValue | "all";
-  propertyType: string; // "" means any
+  status: ListingStatusFilter;
+  propertyType: string; 
   minPrice: string;
   maxPrice: string;
   sort: SortKey;
 };
 
+
 export const EMPTY_FILTERS: ListingFilters = {
   query: "",
   listingType: "all",
+  status: "all",
   propertyType: "",
   minPrice: "",
   maxPrice: "",
@@ -25,6 +38,7 @@ export const EMPTY_FILTERS: ListingFilters = {
 export function countActiveFilters(f: ListingFilters): number {
   return [
     f.listingType !== "all",
+    f.status !== "all",
     f.propertyType !== "",
     f.minPrice.trim() !== "",
     f.maxPrice.trim() !== "",
