@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { propertyHref } from "@/config/listingOptions";
 import Image from "next/image";
 import { Home, MapPin } from "lucide-react";
 import { LISTING_STATUS_ON_CREATE, LISTING_TYPE_LABELS, type ListingTypeValue } from "@/config/listingOptions";
@@ -21,7 +23,9 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
         : "—";
 
     return (
-        <article className="overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md">
+        <Link href={propertyHref(listing.id)} className="group block rounded-2xl focus-visible:outline-none focus-visible:ring2 focus-visible:ring-ring/50">
+
+                <article className="overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md">
             
             <div className="relative aspect-4/3 bg-muted">
                 {listing.coverUrl ? (
@@ -68,6 +72,8 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
                 </p>
             </div>
         </article>
+        </Link>
+
   );
 
 

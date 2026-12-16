@@ -1,4 +1,4 @@
-import type { FieldErrors, ListingDraft } from "@/types/ListingTypes";
+import type { FieldErrors, ListingDetail, ListingDraft } from "@/types/ListingTypes";
 
 
 const toNumber = (value: string): number | null => {
@@ -15,6 +15,7 @@ export function listingPayload(draft: ListingDraft) {
     listingType: draft.listingType,
     title: draft.title,
     price: toNumber(draft.price),
+    status: draft.status,
     description: draft.description,
     bedrooms: toNumber(draft.bedrooms),
     bathrooms: toNumber(draft.bathrooms),
@@ -45,6 +46,7 @@ const WRONG_TYPE: Partial<Record<keyof ListingDraft, string>> = {
   bathrooms: "Enter a whole number.",
   lotArea: "Enter a valid number.",
   floorArea: "Enter a valid number.",
+  status: "Choose a status.",
 };
 
 type Issue = { path: PropertyKey[]; code: string; message: string };
@@ -64,4 +66,29 @@ export function formatPeso(value: string): string | null {
   const n = toNumber(value);
   if (n === null || !Number.isFinite(n) || n <= 0) return null;
   return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 }).format(n);
+}
+
+
+export function detailsToDraft(d: ListingDetail): ListingDraft {
+
+  const text = (n: number | null) => (n === null ? "" : String(n));
+  
+  return {
+    propertyType: d.propertyType ?? "",
+    listingType: d.listingType ?? "sale",
+    status: d.status ?? "active",
+    title: d.title,
+    price: text(d.price),
+    description: d.description ?? "",
+    bedrooms: text(d.bedrooms),
+    bathrooms: text(d.bathrooms),
+    lotArea: text(d.lotArea),
+    floorArea: text(d.floorArea),
+    furnished: d.furnished,
+    amenities: d.amenities,
+    address: d.address ?? "",
+    latitude: d.latitude,
+    longitude: d.longitude,
+  }; 
+  
 }

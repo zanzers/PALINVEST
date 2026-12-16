@@ -1,7 +1,6 @@
 import { NEW_LISTING_DAYS } from "@/config/listingOptions";
 
 
-
 const DAY_MS = 86_400_000;
 export const FAILED: Result = { ok: false, error: "Could not save the listing." } as const ;
 export const SPEC_TABLE = "property_specifications";
@@ -19,6 +18,7 @@ export type ListingProps = {
   listings: ListingCardData[];
   emptyText?: string;
 };
+
 
 
 export type ListingCardData = {
@@ -58,6 +58,7 @@ export type MapProps = {
 export type ListingDraft = {
   propertyType: string;
   listingType: string;
+  status: string;
   title: string;
   price: string;
   description: string;
@@ -77,6 +78,7 @@ export const EMPTY_DRAFT: ListingDraft = {
   listingType: "sale",
   title: "",
   price: "",
+  status: "Active",
   description: "",
   bedrooms: "",
   bathrooms: "",
@@ -94,4 +96,27 @@ export type SectionProps = {
   set: SetField;
   errors: FieldErrors;
   disabled?: boolean;
+};
+
+
+
+export type ListingDetail = {
+  id: string;
+  title: string;
+  description: string | null;
+  status: string | null;
+  createdAt: string;
+  propertyType: string | null;
+  listingType: string | null;
+  price: number | null;
+  lotArea: number | null;
+  floorArea: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  furnished: boolean;
+  amenities: string[];
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  images: { id: string; url: string }[];
 };

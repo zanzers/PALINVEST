@@ -2,22 +2,17 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-
+import { propertyHref } from "@/config/listingOptions";
 import { toFieldErrors, listingPayload } from "@/lib/listing/draft";
-import { listingSchema } from "@/schema/listingSchema";
-import {
-  EMPTY_DRAFT,
-  type FieldErrors,
-  type ListingDraft,
-  type PickedImage,
-  type SetField,
-} from "@/types/ListingTypes";
+import { listingSchema, listingUpdateSchema } from "@/schema/listingSchema";
+import { EMPTY_DRAFT, type FieldErrors, type ListingDraft, type PickedImage, type SetField } from "@/types/ListingTypes";
 import { InformationSection } from "./InformationSection";
 import { LocationSection } from "./LocationSection";
 import { SpecificationSection } from "./SpecificationSection";
-import { createListingRequest, uploadListingImage } from "@/app/api/listings/listings";
+import { createListingRequest, updateListingRequest, uploadListingImage } from "@/app/api/listings/listings";
 
 type Created = { id: string; failed: PickedImage[] };
 
@@ -41,8 +36,12 @@ async function uploadAll(
   return failed;
 }
 
-export function ListingForm() {
-  const [draft, setDraft] = useState<ListingDraft>(EMPTY_DRAFT);
+/** Pass `edit` to fill the form with an existing listing and save changes to it. */
+type Props = { edit?: { listingId: string; initial: ListingDraft } };
+
+export function ListingForm({ edit }: Props) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<ListingDraft>(edit?.initial ?? EMPTY_DRAFT);
   const [images, setImages] = useState<PickedImage[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<string | null>(null);
@@ -57,8 +56,35 @@ export function ListingForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    const payload = listingPayload(draft);
 
-    const parsed = listingSchema.safeParse(listingPayload(draft));
+    // ---- edit ----
+    if (edit) {
+      const parsed = listingUpdateSchema.safeParse(payload);
+      if (!parsed.success) {
+        setErrors(toFieldErrors(parsed.error.issues));
+        toast.error("Please fix the highlighted fields.");
+        return;
+      }
+
+      setStatus("Saving…");
+      try {
+        const res = await updateListingRequest(edit.listingId, parsed.data);
+        if (!res.ok) return toast.error(res.error);
+
+        toast.success("Changes saved.");
+        router.push(propertyHref(edit.listingId));
+        router.refresh();
+      } catch {
+        toast.error("Something went wrong.");
+      } finally {
+        setStatus(null);
+      }
+      return;
+    }
+
+    // ---- create ----
+    const parsed = listingSchema.safeParse(payload);
     if (!parsed.success) {
       setErrors(toFieldErrors(parsed.error.issues));
       toast.error("Please fix the highlighted fields.");
@@ -70,9 +96,7 @@ export function ListingForm() {
       const res = await createListingRequest(parsed.data);
       if (!res.ok) return toast.error(res.error);
 
-      const failed = await uploadAll(res.id, images, (done, total) =>
-        setStatus(`Uploading photos ${done}/${total}…`),
-      );
+      const failed = await uploadAll(res.id, images, (done, total) => setStatus(`Uploading photos ${done}/${total}…`));
 
       setCreated({ id: res.id, failed });
       setDraft(EMPTY_DRAFT);
@@ -114,9 +138,7 @@ export function ListingForm() {
             </Button>
           </div>
         ) : (
-          <p className="mt-1 text-sm text-muted-foreground">
-            You can now schedule it for Facebook from the Publishing page.
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">You can view it now, or schedule it from the Publishing page.</p>
         )}
 
         <div className="mt-5 flex justify-center gap-2">
@@ -124,10 +146,10 @@ export function ListingForm() {
             Add another
           </Button>
           <Link
-            href="/dashboard/publishing"
+            href={propertyHref(created.id)}
             className="inline-flex h-9 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
           >
-            Go to Publishing
+            View listing
           </Link>
         </div>
       </section>
@@ -138,21 +160,25 @@ export function ListingForm() {
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
-      {/* Auto-fill box goes here later. It will call applyPatch() from lib/listing/draft.ts */}
+ 
 
-      <InformationSection {...shared} images={images} onImagesChange={setImages} />
+      {edit ? (
+        <InformationSection {...shared} showStatus />
+      ) : (
+        <InformationSection {...shared} images={images} onImagesChange={setImages} />
+      )}
       <SpecificationSection {...shared} />
       <LocationSection {...shared} />
 
       <div className="flex gap-2 pt-2 sm:justify-end">
         <Link
-          href="/dashboard"
+          href={edit ? propertyHref(edit.listingId) : "/dashboard"}
           className="inline-flex h-9 flex-1 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted sm:flex-none"
         >
           Cancel
         </Link>
         <Button type="submit" disabled={busy} className="flex-1 sm:flex-none">
-          {status ?? "Create"}
+          {status ?? (edit ? "Save changes" : "Create")}
         </Button>
       </div>
     </form>

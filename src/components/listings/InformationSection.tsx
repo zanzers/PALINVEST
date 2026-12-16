@@ -1,18 +1,33 @@
 "use client";
 
-import { LISTING_TYPE_LABELS, LISTING_TYPE_VALUES, PROPERTY_TYPES } from "@/config/listingOptions";
+import {
+  LISTING_STATUSES,
+  LISTING_STATUS_LABELS,
+  LISTING_TYPE_LABELS,
+  LISTING_TYPE_VALUES,
+  PROPERTY_TYPES,
+} from "@/config/listingOptions";
 import { formatPeso } from "@/lib/listing/draft";
 import type { PickedImage, SectionProps } from "@/types/ListingTypes";
 import { Field, Section, inputClass, textareaClass } from "./FormSection";
 import { ImagePicker } from "./ImagePicker";
 
 type Props = SectionProps & {
-  images: PickedImage[];
-  onImagesChange: (next: PickedImage[]) => void;
+  /** Create form only. On the edit page photos are managed separately. */
+  images?: PickedImage[];
+  onImagesChange?: (next: PickedImage[]) => void;
+  /** Edit form only. */
+  showStatus?: boolean;
 };
 
-export function InformationSection({ draft, set, errors, disabled, images, onImagesChange }: Props) {
+const labelFor = (status: string) =>
+  LISTING_STATUS_LABELS[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
+
+export function InformationSection({ draft, set, errors, disabled, images, onImagesChange, showStatus }: Props) {
   const priceLabel = draft.listingType === "rent" ? "Monthly rent (PHP)" : "Price (PHP)";
+
+  // keep a status the listing already has, even if it isn't in the standard list
+  const statusOptions = Array.from(new Set<string>([draft.status, ...LISTING_STATUSES]));
 
   return (
     <Section title="Property information">
@@ -49,6 +64,23 @@ export function InformationSection({ draft, set, errors, disabled, images, onIma
         </Field>
       </div>
 
+      {showStatus && (
+        <Field label="Status" error={errors.status}>
+          <select
+            className={inputClass(errors.status)}
+            value={draft.status}
+            disabled={disabled}
+            onChange={(e) => set("status", e.target.value)}
+          >
+            {statusOptions.map((s) => (
+              <option key={s} value={s}>
+                {labelFor(s)}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+
       <Field label="Title" error={errors.title}>
         <input
           className={inputClass(errors.title)}
@@ -81,7 +113,7 @@ export function InformationSection({ draft, set, errors, disabled, images, onIma
         />
       </Field>
 
-      <ImagePicker items={images} onChange={onImagesChange} disabled={disabled} />
+      {images && onImagesChange && <ImagePicker items={images} onChange={onImagesChange} disabled={disabled} />}
     </Section>
   );
 }

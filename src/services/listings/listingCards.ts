@@ -4,7 +4,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { newSince, type ListingCardData } from "@/types/ListingTypes";
 
 
-
 export async function listListingCards(userId: string): Promise<ListingCardData[]> {
 
     const admin = createAdminClient();

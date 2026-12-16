@@ -34,16 +34,18 @@ export function ListingBrowser({ listings, mode }: Props) {
 
   return (
     <div className="space-y-8">
-      <ListingSearchBar filters={filters} onChange={setFilters} showTypeFilter={mode === "home"} />
+      <ListingSearchBar filters={filters} onChange={setFilters} />
 
       {showGrid ? (
         <section>
           {filtering && (
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-3">
+              
               <h2 className="text-lg font-semibold">
-                Results <span className="text-sm font-normal text-muted-foreground">({results.length})</span>
+                Results{" "} <span className="text-sm font-normal text-muted-foreground">({results.length})</span>
               </h2>
-              <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
+
+              <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)} className="rounded-sm border bg-[var(--sunset)] px-3 text-xs font-medium text-black hover:bg-[var(--sunset)]/20">
                 Clear all
               </Button>
             </div>
