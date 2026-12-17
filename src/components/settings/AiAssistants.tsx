@@ -11,6 +11,7 @@ import type { AiGrant, AiProvider } from "@/types/AITypes";
 import { ConnectionRow } from "./ConnectionRow";
 import { formatDate } from "@/utils/timeUtils";
 import { disconnectedAiClient } from "@/lib/ai/ai";
+import { useConfirm } from "../ui/useConfirm";
 
 
 const ICONS: Record<AiProvider, ReactNode> = {
@@ -29,6 +30,7 @@ export function AiAssistants({ mcpUrl, grants }: { mcpUrl: string; grants: AiGra
     const [open, setOpen] = useState<AiProvider | null>(null);
     const [copied, setCopied] = useState(false);
     const [busy, setBusy] = useState<string | null>(null);
+    const { confirm, confirmDialog } = useConfirm();
 
     // group grants by provider; anything we don't recognise goes under "other"
     const byProvider = new Map<AiProvider, AiGrant[]>();
@@ -64,9 +66,14 @@ export function AiAssistants({ mcpUrl, grants }: { mcpUrl: string; grants: AiGra
     }
 
     async function disconnect(key: string, name: string, list: AiGrant[]) {
-        if (!window.confirm(`Disconnect ${name}? It will lose access to your PALINVEST data.`)) return;
+        const sure = await confirm({
+            title: `Disconnect ${name}?`,
+            description: "It will lose access to your PALINVEST data. You can connect it again any time.",
+            confirmLabel: "Disconnect",
+            destructive: true,
+            });
+        if (!sure) return;
 
-        setBusy(key);
         try {
         const results = await Promise.all(list.map((g) => disconnectedAiClient(g.clientId)));
         const failed = results.find((r) => !r.ok);
@@ -192,6 +199,7 @@ export function AiAssistants({ mcpUrl, grants }: { mcpUrl: string; grants: AiGra
             </div>
             </div>
         )}
+        { confirmDialog }
         </section>
     );
 }

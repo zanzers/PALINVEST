@@ -11,10 +11,27 @@ export type Result = { ok: true; id: string } | { ok: false; error: string };
 export type PickedImage = { id: string; file: File; url: string };
 
 
+export type PageParamsType = {
+  params: Promise<{ type: string}>
+};
 
-export type ListingProps = {
+export type CreatedType = {
+  id: string;
+  failed: PickedImage[]
+};
+
+export type EditProps = {
+  edit? : {
+    listingId: string;
+    initial: ListingDraft
+  }
+};
+
+
+export type ListingSectionProps = {
   id: string;
   title: string;
+  href?: string;
   listings: ListingCardData[];
   emptyText?: string;
 };

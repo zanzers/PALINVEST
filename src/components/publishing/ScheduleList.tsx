@@ -10,13 +10,18 @@ import { deleteScheduleRequest, updateScheduleRequest } from "@/lib/api/social";
 import { describeDays, describeWindows } from "@/lib/schedule/schedule-format";
 import { cn } from "@/lib/utils";
 import { fieldClass, type SchedulePickerValue, type ScheduleSummary } from "@/types/GlobalTypes";
+import { useConfirm } from "../ui/useConfirm";
 
 export function SchedulesList({ schedules }: { schedules: ScheduleSummary[] }) {
+
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [rule, setRule] = useState<SchedulePickerValue>({ days: [], windows: [], postsPerWindow: 1, endsOn: null });
   const [busy, setBusy] = useState(false);
+  const { confirm, confirmDialog } = useConfirm();
+
+  
 
   function startEdit(s: ScheduleSummary) {
     setEditingId(s.id);
@@ -40,8 +45,14 @@ export function SchedulesList({ schedules }: { schedules: ScheduleSummary[] }) {
   }
 
   async function remove(id: string) {
-    if (!window.confirm("Delete this schedule and its queued posts?")) return;
-    setBusy(true);
+    const sure = await confirm({
+      title: "Delete this schedule?",
+      description: "Its queued posts are removed too. Posts already published stay on Facebook.",
+      confirmLabel: "Delete schedule",
+      destructive: true,
+    });
+    if (!sure) return;
+
     try {
       const res = await deleteScheduleRequest(id);
       if (!res.ok) return toast.error(res.error);
@@ -108,6 +119,8 @@ export function SchedulesList({ schedules }: { schedules: ScheduleSummary[] }) {
           ))}
         </div>
       )}
+
+      { confirmDialog }
     </section>
   );
 }

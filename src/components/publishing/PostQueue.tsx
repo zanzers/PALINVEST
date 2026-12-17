@@ -8,6 +8,7 @@ import { statusStyle, type PublishJobSummary, type UpcomingJob } from "@/types/G
 import { formatManila } from "@/lib/schedule/schedule-format";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "../ui/useConfirm";
 
 
 type Props = { upcoming: UpcomingJob[]; jobs: PublishJobSummary[] };
@@ -19,10 +20,18 @@ export function PostQueue({ upcoming, jobs }: Props) {
   const router = useRouter();
   const [cancelling, setCancelling] = useState<string | null>(null);
   const done = jobs.filter((j) => j.status === "published" || j.status === "failed");
+  const { confirm, confirmDialog } = useConfirm();
 
   async function cancel(id: string) {
-    if (!window.confirm("Cancel this queued post?")) return;
-    setCancelling(id);
+    const sure = await confirm({
+      title: "Cancel this queued post?",
+      description: "The schedule keeps running for its other slots.",
+      confirmLabel: "Cancel post",
+      cancelLabel: "Keep it",
+      destructive: true,
+    });
+    if (!sure) return;
+    
     try {
       const res = await cancelJobRequest(id);
       if (!res.ok) return toast.error(res.error);
@@ -32,10 +41,10 @@ export function PostQueue({ upcoming, jobs }: Props) {
       toast.error("Something went wrong.");
     } finally {
       setCancelling(null);
-      console.log(`${cancelling}`)
+
     }
 
-    console.log(`${done}`)
+
   }
 
   return (
@@ -97,6 +106,8 @@ export function PostQueue({ upcoming, jobs }: Props) {
           </ul>
         )}
       </section>
+
+      {confirmDialog}
     </div>
   );
 
