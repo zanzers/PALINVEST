@@ -6,17 +6,14 @@ import { LISTING_TYPE_LABELS, listingTypeFromSlug } from "@/config/listingOption
 import { getCurrentUser } from "@/services/auth/session";
 import { listListingCards } from "@/services/listings/listingCards";
 import { ROUTES } from "@/types/config/dashboard-nav";
+import { PageParamsType } from "@/types/ListingTypes";
 
-export default async function Page({ params }: { params: Promise<{ type: string }> }) {
-  const { type: slug } = await params;
 
-  const type = listingTypeFromSlug(slug);
-  if (!type) notFound();
 
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
 
-  const listings = (await listListingCards(user.id)).filter((l) => l.listingType === type);
+export default async function Page({ params }: PageParamsType) {
+
+  const { type, listings } = await getListingPage(params);
 
   return (
     <div className="space-y-6">
@@ -38,4 +35,23 @@ export default async function Page({ params }: { params: Promise<{ type: string 
       <ListingBrowser listings={listings} mode="type" />
     </div>
   );
+
+
+  async function getListingPage(params: PageParamsType["params"]): Promise<{ type: NonNullable<ReturnType<typeof listingTypeFromSlug>>; listings: Awaited<ReturnType<typeof listListingCards>>}> {
+
+    const { type: slug } = await params;
+    const type = listingTypeFromSlug(slug);
+    if(!type) notFound();
+
+    const user = await getCurrentUser();
+    if(!user) redirect("/login");
+
+    const listings = (await listListingCards(user.id)).filter((listing) => listing.listingType === type);
+
+    return { type, listings };
+  }
+
+
+
 }
+

@@ -1,17 +1,12 @@
 import Link from "next/link";
 import { ListingCard } from "@/components/listings/ListingCard";
-import type { ListingCardData } from "@/types/ListingTypes";
+import type { ListingSectionProps } from "@/types/ListingTypes";
 import { HorizontalScroller } from "./HorizontalScroller";
 
-type Props = {
-  id: string;
-  title: string;
-  listings: ListingCardData[];
-  emptyText?: string;
-  href?: string;
-};
 
-export function ListingSection({ id, title, listings, emptyText, href }: Props) {
+
+export function ListingSection({ id, title, listings, emptyText, href }: ListingSectionProps) {
+  
   return (
     <section id={id} className="scroll-mt-20">
       <div className="flex items-end justify-between gap-3">
