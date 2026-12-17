@@ -8,13 +8,16 @@ import { ImagePlus, Loader2, Star, X } from "lucide-react";
 import { IMAGE_TYPES, MAX_LISTING_IMAGES } from "@/config/listingOptions";
 import { prepareImage } from "@/lib/listing/uploadImages";
 import { deleteListingImage, setCoverImage, uploadListingImage } from "@/app/api/listings/listings";
+import { useConfirm } from "../ui/useConfirm";
 
 type Props = { listingId: string; photos: { id: string; url: string }[] };
 
 export function ListingPhotos({ listingId, photos }: Props) {
+
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirm();
 
   async function run(label: string, task: () => Promise<void>) {
     setBusy(label);
@@ -58,7 +61,15 @@ export function ListingPhotos({ listingId, photos }: Props) {
   }
 
   async function remove(imageId: string) {
-    if (!window.confirm("Remove this photo?")) return;
+
+    const sure = await confirm({
+      title: "Remove this photo?",
+      description: "It is deleted from the listing right away.",
+      confirmLabel: "Remove photo",
+      destructive: true,
+    })
+    if (!sure) return;
+    
 
     await run("Removing…", async () => {
       const res = await deleteListingImage(listingId, imageId);
@@ -138,14 +149,9 @@ export function ListingPhotos({ listingId, photos }: Props) {
         )}
       </div>
 
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        hidden
-        onChange={(e) => add(e.target.files)}
-      />
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => add(e.target.files)} />
+
+      { confirmDialog }
     </section>
   );
 }
