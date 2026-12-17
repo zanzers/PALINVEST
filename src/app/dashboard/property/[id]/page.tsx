@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/services/auth/session";
 import { getListingDetail } from "@/services/listings/getListing";
 import { ROUTES } from "@/types/config/dashboard-nav";
 import { LISTING_STATUS_LABELS, LISTING_STATUS_ON_CREATE, LISTING_TYPE_LABELS, ListingTypeValue, propertyEditHref } from "@/config/listingOptions";
-import { DeleteListingButton } from "@/components/ui/deleteListingButton";
+import { DeleteListingButton } from "@/components/ui/DeleteListingButton";
 
 
 function Spec({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {

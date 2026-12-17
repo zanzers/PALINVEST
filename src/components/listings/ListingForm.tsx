@@ -8,44 +8,23 @@ import { Button } from "@/components/ui/button";
 import { propertyHref } from "@/config/listingOptions";
 import { toFieldErrors, listingPayload } from "@/lib/listing/draft";
 import { listingSchema, listingUpdateSchema } from "@/schema/listingSchema";
-import { EMPTY_DRAFT, type FieldErrors, type ListingDraft, type PickedImage, type SetField } from "@/types/ListingTypes";
+import { CreatedType, EditProps, EMPTY_DRAFT, type FieldErrors, type ListingDraft, type PickedImage, type SetField } from "@/types/ListingTypes";
 import { InformationSection } from "./InformationSection";
 import { LocationSection } from "./LocationSection";
 import { SpecificationSection } from "./SpecificationSection";
 import { createListingRequest, updateListingRequest, uploadListingImage } from "@/app/api/listings/listings";
 
-type Created = { id: string; failed: PickedImage[] };
 
-/** Uploads one photo at a time so their order is kept. Returns the ones that failed. */
-async function uploadAll(
-  listingId: string,
-  items: PickedImage[],
-  onProgress: (done: number, total: number) => void,
-): Promise<PickedImage[]> {
-  const failed: PickedImage[] = [];
 
-  for (let i = 0; i < items.length; i++) {
-    onProgress(i + 1, items.length);
-    try {
-      const res = await uploadListingImage(listingId, items[i].file);
-      if (!res.ok) failed.push(items[i]);
-    } catch {
-      failed.push(items[i]);
-    }
-  }
-  return failed;
-}
 
-/** Pass `edit` to fill the form with an existing listing and save changes to it. */
-type Props = { edit?: { listingId: string; initial: ListingDraft } };
+export function ListingForm({ edit }: EditProps) {
 
-export function ListingForm({ edit }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<ListingDraft>(edit?.initial ?? EMPTY_DRAFT);
   const [images, setImages] = useState<PickedImage[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<string | null>(null);
-  const [created, setCreated] = useState<Created | null>(null);
+  const [created, setCreated] = useState<CreatedType | null>(null);
 
   const busy = status !== null;
 
@@ -183,4 +162,24 @@ export function ListingForm({ edit }: Props) {
       </div>
     </form>
   );
+}
+
+
+
+// HELPERS UPLOADALL
+
+async function uploadAll( listingId: string, items: PickedImage[], onProgress: (done: number, total: number) => void,): Promise<PickedImage[]> {
+  
+  const failed: PickedImage[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    onProgress(i + 1, items.length);
+    try {
+      const res = await uploadListingImage(listingId, items[i].file);
+      if (!res.ok) failed.push(items[i]);
+    } catch {
+      failed.push(items[i]);
+    }
+  }
+  return failed;
 }
