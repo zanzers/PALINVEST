@@ -45,7 +45,7 @@ export function CatalogGreeting({ agentName, agentImage }: Props) {
     <main className="flex min-h-dvh flex-col bg-[#f7f6f0] text-[#172b29]">
 
       {/* PALINVEST HEADER */}
-      <header className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#e8e6dc] bg-[#fbfaf6] px-6 md:px-12">
+      <header className="flex h-19 shrink-0 items-center justify-between border-b border-[#e8e6dc] bg-[#fbfaf6] px-6 md:px-12">
 
         <div className="flex items-center gap-3">
           <div className="grid size-10 place-items-center rounded-xl bg-[#102f2b] text-white">
@@ -71,7 +71,7 @@ export function CatalogGreeting({ agentName, agentImage }: Props) {
       {/* CHAT AREA */}
       <section className="flex flex-1 items-center justify-center p-3 md:p-8">
 
-        <div className="flex h-[min(760px,calc(100dvh-120px))] w-full max-w-[850px] flex-col overflow-hidden rounded-2xl border border-[#e8e6dc] bg-[#fffefa] shadow-[0_8px_40px_rgba(30,40,30,0.05)]">
+        <div className="flex h-[min(760px,calc(100dvh-120px))] w-full max-w-212.5 flex-col overflow-hidden rounded-2xl border border-[#e8e6dc] bg-[#fffefa] shadow-[0_8px_40px_rgba(30,40,30,0.05)]">
 
           {/* CONVERSATION HEADER */}
           <header className="flex shrink-0 items-center gap-3 border-b border-[#eeece4] px-5 py-4">
@@ -80,6 +80,9 @@ export function CatalogGreeting({ agentName, agentImage }: Props) {
               <Image
                 src={agentImage}
                 alt={agentName}
+                width={48}
+                height={48}
+                unoptimized
                 className="size-12 rounded-full object-cover"
               />
             ) : (
@@ -110,6 +113,9 @@ export function CatalogGreeting({ agentName, agentImage }: Props) {
                 <Image
                   src={agentImage}
                   alt=""
+                  width={32}
+                  height={32}
+                  unoptimized
                   className="size-8 shrink-0 rounded-full object-cover"
                 />
               ) : (
