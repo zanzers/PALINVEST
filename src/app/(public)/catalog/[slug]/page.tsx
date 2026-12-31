@@ -22,6 +22,7 @@ export default async function CatalogPage({ params, searchParams, }: CatalogPage
   if(!agent) notFound();
 
   const units = await getAgentListings(slug);
+  // const latestProperties = await getLatestAgentListings(slug);
 
   const results = units
     .filter(
