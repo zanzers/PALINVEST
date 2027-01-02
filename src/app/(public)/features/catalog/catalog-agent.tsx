@@ -40,7 +40,7 @@ export function CatalogAgent({ agent }: CatalogAgent_Props) {
         {/* Section Heading */}
         <div className="mb-10 text-center">
           <p className="text-left text-lg font-bold tracking-tight text-stone-900 sm:text-xl">
-            Know Your Agent
+            Meet Our Top Agent
           </p>
         </div>
 
