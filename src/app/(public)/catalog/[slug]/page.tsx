@@ -9,6 +9,8 @@ import { CatalogPage_Props } from "../../features/features.type/features.type";
 import { getAgentListings, getAgentProfile, getLatestAgentListings } from "../../queries";
 import { CatalogDiscover } from "../../features/catalog/catalog-discover";
 import { CatalogNearby } from "../../features/catalog/catalog-nearby";
+import { CatalogAgent } from "../../features/catalog/catalog-agent";
+import { CatalogFooter } from "../../features/catalog/catalog-footer";
 
 
 export default async function CatalogPage({ params, }: CatalogPage_Props) {
@@ -19,6 +21,8 @@ export default async function CatalogPage({ params, }: CatalogPage_Props) {
   // const { purpose, q, location, budget } = await searchParams;
 
   const agent = await getAgentProfile(slug);
+
+  console.log("AGENT PROFILE:", agent);
 
   if(!agent) notFound();
 
@@ -56,6 +60,10 @@ export default async function CatalogPage({ params, }: CatalogPage_Props) {
       <CatalogNearby properties={units} excludeIds={discoverIds} />
 
       <CatalogDiscover properties={latestProperties} />
+
+      <CatalogAgent agent={agent} />
+
+      <CatalogFooter/>
 
 
 
