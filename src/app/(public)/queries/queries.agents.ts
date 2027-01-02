@@ -6,7 +6,17 @@ export async function getAgentProfile(agentId: string) {
 
   const { data, error } = await supabase
     .from("public_agents")
-    .select("full_name, avatar_url")
+    .select(`
+      id, 
+      full_name, 
+      avatar_url,
+      banner_url,
+      headline,
+      phone,
+      bio,
+      socials,
+      video_url
+      `)
     .eq("id", agentId)
     .maybeSingle();
 

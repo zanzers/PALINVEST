@@ -17,6 +17,25 @@ export type CatalogPage_Props = {
 
 
 
+export type AgentProfile = {
+  id: string;
+  full_name: string;
+  avatar_url: string | null;
+  banner_url?: string | null;
+  headline?: string | null;
+  phone?: string | null;
+  bio?: string | null;
+  socials: {
+    platform: string;
+    value: string;
+  }[] | null;
+  video_url: string | null;
+}
+
+export type CatalogAgent_Props = {
+  agent: AgentProfile;
+}
+
 export type CatalogHero_Props = {
   agentName: string;
   agentImage?: string | null;
