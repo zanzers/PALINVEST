@@ -6,38 +6,40 @@ import { CatalogSearch } from "../../features/catalog/catalog-search";
 import { CatalogCategories } from "../../features/catalog/catalog-categories";
 import { CatalogFeatured } from "../../features/catalog/catalog-featured";
 import { CatalogPage_Props } from "../../features/features.type/features.type";
-import { getAgentListings, getAgentProfile } from "../../queries";
+import { getAgentListings, getAgentProfile, getLatestAgentListings } from "../../queries";
+import { CatalogDiscover } from "../../features/catalog/catalog-discover";
+import { CatalogNearby } from "../../features/catalog/catalog-nearby";
 
 
+export default async function CatalogPage({ params, }: CatalogPage_Props) {
 
-
-export default async function CatalogPage({ params, searchParams, }: CatalogPage_Props) {
 
   
   const { slug } = await params;
-  const { purpose, q, location, budget } = await searchParams;
+  // const { purpose, q, location, budget } = await searchParams;
 
   const agent = await getAgentProfile(slug);
 
   if(!agent) notFound();
 
   const units = await getAgentListings(slug);
-  // const latestProperties = await getLatestAgentListings(slug);
+  const latestProperties = await getLatestAgentListings(slug);
+  const discoverIds = latestProperties.map((property) => property.id);
 
-  const results = units
-    .filter(
-      (u) =>
-        (!purpose || purpose === "all" || u.type === purpose) &&
-        (!location || location === "any" || u.city === location) &&
-        (!budget ||
-          budget === "any" ||
-          (u.price !== null && u.price <= Number(budget))) &&
-        (!q ||
-          `${u.title} ${u.unitType ?? ""} ${u.city ?? ""}`
-            .toLowerCase()
-            .includes(q.toLowerCase())),
-    )
-    .slice(0, 12);
+  // const results = units
+  //   .filter(
+  //     (u) =>
+  //       (!purpose || purpose === "all" || u.type === purpose) &&
+  //       (!location || location === "any" || u.city === location) &&
+  //       (!budget ||
+  //         budget === "any" ||
+  //         (u.price !== null && u.price <= Number(budget))) &&
+  //       (!q ||
+  //         `${u.title} ${u.unitType ?? ""} ${u.city ?? ""}`
+  //           .toLowerCase()
+  //           .includes(q.toLowerCase())),
+  //   )
+  //   .slice(0, 12);
 
   return (
     <CatalogLayout>
@@ -51,10 +53,14 @@ export default async function CatalogPage({ params, searchParams, }: CatalogPage
 
       <CatalogFeatured properties={units} />
 
+      <CatalogNearby properties={units} excludeIds={discoverIds} />
+
+      <CatalogDiscover properties={latestProperties} />
+
 
 
       {/* Search results */}
-      {(purpose || q || location || budget) && (
+      {/* {(purpose || q || location || budget) && (
         <section id="properties" className="pb-12">
           <h2 className="mb-5 text-xl font-semibold text-[#263D32]">
             Search Results
@@ -89,7 +95,7 @@ export default async function CatalogPage({ params, searchParams, }: CatalogPage
             </div>
           )}
         </section>
-      )}
+      )} */}
     </CatalogLayout>
   );
 }

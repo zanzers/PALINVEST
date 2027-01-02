@@ -1,55 +1,20 @@
 import "server-only";
-
-import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { ImageRow,  ListingRow } from "../features/queries_type/queries_types";
+import { createCatalogClient } from "./queries.client";
+import { Property } from "../features/features.type/features.type";
 
-type ImageRow = {
-  id: string;
-  file_path: string;
-  position: number;
-};
 
-type LocationRow = {
-  city: string | null;
-  address: string;
-};
 
-type SpecificationRow = {
-  specification: string;
-  value: string;
-};
 
-type PropertyDetailRow = {
-  id: string;
-  listing_type: string;
-  unit_type: string;
-  price: number;
-  floor_area: number | null;
-  lot_area: number | null;
-  locations: LocationRow | LocationRow[] | null;
-  property_specifications: SpecificationRow[] | null;
-};
 
-type ListingRow = {
-  id: string;
-  title: string;
-  description: string;
-  status: string;
-  is_featured: boolean;
-  created_at: string | null;
-  property_details: PropertyDetailRow[] | null;
-  images: ImageRow[] | null;
-};
 
-function transformListings(
-  data: ListingRow[],
-  supabase: SupabaseClient,
-) {
+function transformListings( data: ListingRow[], supabase: SupabaseClient ): Property[] {
+
   const bucket = process.env.SUPABASE_PROPERTY_BUCKET;
 
-  if (!bucket) {
-    throw new Error("Missing SUPABASE_PROPERTY_BUCKET environment variable");
-  }
+  if (!bucket) throw new Error("Missing SUPABASE_PROPERTY_BUCKET environment variable");
+  
 
   return data.flatMap((listing) => {
     const sortedImages = [...(listing.images ?? [])].sort(
@@ -63,11 +28,26 @@ function transformListings(
         .getPublicUrl(image.file_path.replace(/^\/+/, "")).data.publicUrl,
     }));
 
+
     return (listing.property_details ?? []).map((unit) => {
       const location = Array.isArray(unit.locations)
         ? unit.locations[0]
         : unit.locations;
+        
+    console.log("========== PROPERTY TRANSFORM ==========");
 
+    console.log("Listing ID:", listing.id);
+    console.log("Property ID:", unit.id);
+
+    console.log("Raw location:", unit.locations);
+    console.log("Resolved location:", location);
+
+    console.log("Latitude:", location?.latitude);
+    console.log("Longitude:", location?.longitude);
+    console.log("City:", location?.city);
+
+    console.log("========================================");
+    
       return {
         id: unit.id,
         listingId: listing.id,
@@ -85,6 +65,9 @@ function transformListings(
         city: location?.city?.trim() || null,
         address: location?.address || null,
 
+        latitude: location?.latitude != null ? Number(location.latitude) : null,
+        longitude: location?.longitude != null ? Number(location.longitude) : null,
+
         specifications: unit.property_specifications ?? [],
 
         imageUrl: imageList[0]?.url ?? null,
@@ -99,15 +82,8 @@ function transformListings(
 }
 
 export async function getAgentListings(agentId: string) {
-  const supabase = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_ANON_KEY!,
-    {
-      auth: {
-        persistSession: false,
-      },
-    },
-  );
+
+  const supabase = createCatalogClient();
 
   const { data, error } = await supabase
     .from("listings")
@@ -127,7 +103,9 @@ export async function getAgentListings(agentId: string) {
         lot_area,
         locations (
           city,
-          address
+          address,
+          latitude,
+          longitude
         ),
         property_specifications (
           specification,
@@ -151,15 +129,9 @@ export async function getAgentListings(agentId: string) {
 }
 
 export async function getLatestAgentListings(agentId: string) {
-  const supabase = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_ANON_KEY!,
-    {
-      auth: {
-        persistSession: false,
-      },
-    },
-  );
+
+  const supabase = createCatalogClient();
+  
 
   const { data, error } = await supabase
     .from("listings")
@@ -179,7 +151,9 @@ export async function getLatestAgentListings(agentId: string) {
         lot_area,
         locations (
           city,
-          address
+          address,
+          latitude,
+          longitude
         ),
         property_specifications (
           specification,

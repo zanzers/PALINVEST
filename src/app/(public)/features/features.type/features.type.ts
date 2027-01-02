@@ -22,19 +22,39 @@ export type CatalogHero_Props = {
   agentImage?: string | null;
 };
 
+
 export type Property = {
   id: string;
+  listingId: string;
   title: string;
+  description: string;
+
   type: string;
+  unitType: string;
+
   price: number;
   floorArea: number | null;
+
   city: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+
   imageUrl: string | null;
-  isFeatured: boolean;
+  coverUrl: string | null;
+
+  images: {
+    id: string;
+    url: string;
+  }[],
+  
   specifications: {
     specification: string;
     value: string;
   }[];
+
+  isFeatured: boolean;
+  createdAt: string | null;
 };
 
 export type Property_Props = {
